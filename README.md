@@ -70,9 +70,24 @@ python scripts/make_split.py             # ONE shared split -> results/splits/sp
 python scripts/train_eval.py --variant gamma_2_5 --features combined --classifier svm \
        --test-lighting normal dark_mild dark_moderate dark_severe
 python scripts/run_ablations.py          # one stage at a time -> results/tables/ablation_<stage>.csv
+python scripts/train_eval.py --variant none --features norm --classifier svm --webcam [--flip-x]
+python scripts/plot_results.py           # figures from the ablation tables -> results/figures/
+python scripts/export_model.py --variant none --features norm --classifier svm   # -> models/asl_classifier.joblib
 python -m pytest tests                   # (set PYTHONPATH=src if the package isn't pip-installed)
 ```
-Add `--sample` to any of them to run on the small CSVs in `data/samples/`.
+Add `--sample` to any of them (except `plot_results.py`) to run on the small CSVs in `data/samples/`.
+- `--webcam` also tests the trained model on `data/landmarks/landmarks_webcam_<variant>.csv` (every
+  frame, no split); `--flip-x` mirrors x on those landmarks first. Rows appear in the summary with
+  `test_lighting` = `webcam` / `webcam_flipx`.
+- `--tune` grid-searches hyperparameters with GroupKFold on the train split (grouped by letter + block).
+- Live demo: `export_model.py` (or `train_eval.py --save-model`) saves the fitted pipeline with its
+  variant / feature mode / flip setting. Use it with
+  ```python
+  from asl.predict import Predictor
+  with Predictor() as predictor:               # Predictor(flip_x=True) to mirror the hand
+      out = predictor.predict(frame_bgr)       # {"label": "A" or None, "detected": bool, "result": LandmarkResult}
+  ```
+  The `.joblib` file is not in git (`models/` holds local files); run `export_model.py` once per machine.
 - Split: blocks of 150 consecutive frames per letter (~25% test), 15-frame gap, seeded.
 - Train on detected frames only; test keeps misses, so `detection_rate`, `accuracy` (detected
   frames) and `e2e_accuracy` (miss = wrong; compare this one against the baseline) are all reported.
@@ -80,6 +95,18 @@ Add `--sample` to any of them to run on the small CSVs in `data/samples/`.
   through `build_features(df, mode, mirror=None)`.
 - Feature modes: `raw` (63), `norm` (63), `norm_rot` (63), `eng` (50)
   and `combined` (113).
+
+### Evaluation results
+Full tables, per-letter results and caveats: `results/report/classifier_results.md`.
+- Final pipeline: `gamma_2_5` -> `combined` features -> SVM. Kaggle test, normal light: 82.9% detection,
+  98.1% accuracy on detected frames, 81.3% end-to-end.
+- Classical baseline on the same split and test images, all 24 letters
+  (`python scripts/train_classical_baseline.py --letters A B C D E F G H I K L M N O P Q R S T U V W X Y`;
+  the default is only A E M N S T): 45.4% end-to-end.
+- Dark test images: 56.5% end-to-end at `dark_mild`, 3.0% at `dark_moderate`, 0% at `dark_severe`;
+  the loss is missed detections. `gaussian_5` holds up better in the dark (67.4% / 23.6%).
+- Webcam (48 frames, one signer): 46.5% on detected frames with `--flip-x`, 20.9% without.
+- M and N are detected in only 58% / 47% of images, so their per-letter scores describe the detected subset.
 
 ## Layout
 ```
@@ -93,5 +120,8 @@ tests/
 ```
 
 ## Pipeline owners
-Data collection / webcam / demo: Lucas - Preprocessing + landmarks: Kalen -
-Normalization + features: Pranav - Baseline: Bibek - Classifiers + evaluation: Mustafa
+- Data collection / webcam / demo: Lucas 
+- Preprocessing + landmarks: Kalen 
+- Normalization + features: Pranav 
+- Baseline: Bibek 
+- Classifiers + evaluation: Mustafa

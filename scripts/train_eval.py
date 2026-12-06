@@ -2,6 +2,9 @@
 
 Usage: python scripts/train_eval.py --variant none --features norm --classifier svm
          [--train-lighting normal] [--test-lighting normal dark_mild ...] [--tune] [--sample]
+         [--webcam [--flip-x]] [--save-model [PATH]]
+--webcam also tests the model on data/landmarks/landmarks_webcam_<variant>.csv (all frames);
+--flip-x mirrors x on those webcam landmarks first. Run both and keep the better setting.
 Writes results/tables/{eval_summary,perclass_*,confused_*}.csv and results/figures/confusion_*.png
 Author: Mustafa Qasim
 """
@@ -13,6 +16,7 @@ from asl.classifiers import CLASSIFIERS
 from asl.config import LIGHTING_LEVELS, PREPROCESS_VARIANTS
 from asl.experiment import append_summary, run_experiment
 from asl.feature_modes import FEATURE_MODES
+from asl.predict import DEFAULT_MODEL_PATH
 
 
 def main() -> None:
@@ -26,11 +30,16 @@ def main() -> None:
     ap.add_argument("--tune", action="store_true", help="grid search with group-aware CV on train")
     ap.add_argument("--sample", action="store_true", help="use data/samples CSVs")
     ap.add_argument("--split", help="split file (default results/splits/split[_sample].csv)")
+    ap.add_argument("--webcam", action="store_true", help="also test on the webcam landmark CSV")
+    ap.add_argument("--flip-x", action="store_true", help="mirror x on the webcam landmarks (with --webcam)")
+    ap.add_argument("--save-model", nargs="?", const=str(DEFAULT_MODEL_PATH), metavar="PATH",
+                    help=f"save the fitted model for the demo (default {DEFAULT_MODEL_PATH.name})")
     ap.add_argument("--no-summary", action="store_true", help="don't append to eval_summary.csv")
     args = ap.parse_args()
 
     rows = run_experiment(args.variant, args.features, args.classifier, args.train_lighting,
-                          args.test_lighting, args.sample, args.split, args.tune)
+                          args.test_lighting, args.sample, args.split, args.tune,
+                          webcam=args.webcam, flip_x=args.flip_x, model_out=args.save_model)
     if not args.no_summary:
         append_summary(rows)
     cols = ["test_lighting", "detection_rate", "accuracy", "e2e_accuracy", "macro_f1",

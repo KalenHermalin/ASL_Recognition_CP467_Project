@@ -43,6 +43,8 @@ def test_feature_modes_shapes():
     from asl.config import LANDMARK_COLS
     rng = np.random.default_rng(0)
     df = pd.DataFrame(rng.random((7, 63)), columns=LANDMARK_COLS)
+    # build_features reads image_path to decide which webcam groups to mirror
+    df["image_path"] = [f"A/A{i}.jpg" for i in range(1, 8)]
     for mode in FEATURE_MODES:
         X = build_features(df, mode)
         assert X.shape[0] == 7 and np.isfinite(X).all()
@@ -54,3 +56,8 @@ def test_evaluate_e2e_counts_misses_as_wrong():
     assert abs(s["accuracy"] - 2 / 3) < 1e-9
     assert abs(s["e2e_accuracy"] - 2 / 6) < 1e-9
     assert abs(s["detection_rate"] - 0.5) < 1e-9
+
+
+def test_evaluate_with_no_detections():
+    s = evaluate([], [], ["A", "B"], n_test_total=4)["summary"]
+    assert s["detection_rate"] == 0 and s["e2e_accuracy"] == 0 and np.isnan(s["accuracy"])
