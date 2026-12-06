@@ -18,18 +18,23 @@ def evaluate(y_true, y_pred, labels, n_test_total: int | None = None) -> dict:
     """
     labels = list(labels)
     y_true, y_pred = np.asarray(y_true), np.asarray(y_pred)
-    p, r, f1, sup = precision_recall_fscore_support(
-        y_true, y_pred, labels=labels, zero_division=0)
+    if len(y_true):
+        p, r, f1, sup = precision_recall_fscore_support(
+            y_true, y_pred, labels=labels, zero_division=0)
+        cm = confusion_matrix(y_true, y_pred, labels=labels)
+    else:   # no detected test frame at all (e.g. severe darkness)
+        p = r = f1 = np.zeros(len(labels))
+        sup = np.zeros(len(labels), dtype=int)
+        cm = np.zeros((len(labels), len(labels)), dtype=int)
     per_class = pd.DataFrame({"label": labels, "precision": p, "recall": r, "f1": f1,
                               "support": sup}).set_index("label")
-    cm = confusion_matrix(y_true, y_pred, labels=labels)
     correct = int((y_true == y_pred).sum())
 
     present = per_class["support"] > 0
     cluster = per_class.loc[[l for l in CONFUSABLE if l in per_class.index and present[l]]]
     summary = {
         "accuracy": accuracy_score(y_true, y_pred) if len(y_true) else np.nan,
-        "macro_f1": per_class.loc[present, "f1"].mean(),
+        "macro_f1": per_class.loc[present, "f1"].mean() if present.any() else np.nan,
         "confusable_f1": cluster["f1"].mean() if len(cluster) else np.nan,
         "n_test_detected": int(len(y_true)),
     }

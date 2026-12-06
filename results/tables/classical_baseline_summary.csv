@@ -1,0 +1,2 @@
+classifier,letters,n_train_total,n_train_detected,train_segmentation_misses,test_segmentation_misses,accuracy,macro_f1,confusable_f1,n_test_detected,n_test_total,detection_rate,e2e_accuracy
+linear_svc,A B C D E F G H I K L M N O P Q R S T U V W X Y,51946,51946,0,0,0.4541534923828686,0.4538593038941663,0.4104480649098314,17395,17395,1.0,0.4541534923828686
