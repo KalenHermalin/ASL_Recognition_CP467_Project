@@ -34,6 +34,36 @@ python scripts/check_handedness.py --csv data/landmarks/landmarks_webcam_none.cs
   `python scripts/make_qualitative_figures.py` (sample outputs). Both write to `results/report/` and need
   the A-E subset runs (`data/landmarks_subset_A-E/`, `results/tables_subset_A-E/`), which are kept local.
 
+
+## Landmark normalization + feature extraction (Pranav)
+```bash
+# Replace '<variant>' with the chosen dataset (none, gamma_2_5, webcam_none)
+python scripts/normalization.py --csv data/landmarks/landmarks_<variant>.csv
+python scripts/landmark_features.py --csv data/landmarks/landmarks_<variant>.csv
+
+# Example
+python scripts/normalization.py --csv data/landmarks/landmarks_none.csv
+python scripts/landmark_features.py --csv data/landmarks/landmarks_none.csv
+
+# Save test results (verify directory: results/report/normalization/)
+python scripts/normalization.py --csv data/landmarks/landmarks_<variant>.csv --no-plot > results/report/normalization/normalization_<variant>.txt
+python scripts/landmark_features.py --csv data/landmarks/landmarks_<variant>.csv > results/report/normalization/features_<variant>.txt
+```
+- Normalization and feature extraction are implemented in `src/asl/feature_modes.py`
+  through `build_features(df, mode, mirror=None)`.
+- Normalization includes wrist-centering, palm-based scaling, optional rotation
+  and handedness correction.
+- Feature modes: `raw` (63), `norm` (63), `norm_rot` (63), `eng` (50)
+  and `combined` (113).
+- Engineered features include joint angles, fingertip distances, palm and wrist
+  distances, thumb placement and palm direction.
+- Recorded webcam samples are mirrored based on calibrated signer groups.
+  The optional `mirror` parameter allows manual correction during the live demo.
+- Normalization and feature extraction tests passed on `none`, `gamma_2_5`
+  and `webcam_none`, covering 116,366 detected landmark records.
+- Use `--no-plot` to disable visualization in `normalization.py`.
+- Test results are saved in `results/report/normalization/`
+
 ## Classifiers + evaluation (Mustafa)
 ```bash
 python scripts/make_split.py             # ONE shared split -> results/splits/split.csv (baseline must use it too)
@@ -46,12 +76,14 @@ Add `--sample` to any of them to run on the small CSVs in `data/samples/`.
 - Split: blocks of 150 consecutive frames per letter (~25% test), 15-frame gap, seeded.
 - Train on detected frames only; test keeps misses, so `detection_rate`, `accuracy` (detected
   frames) and `e2e_accuracy` (miss = wrong; compare this one against the baseline) are all reported.
-- `src/asl/feature_modes.py` is a placeholder for Pranav's normalization/features
-  (`build_features(df, mode)`); swap in his code there.
+- Normalization and feature extraction are provided by `src/asl/feature_modes.py`
+  through `build_features(df, mode, mirror=None)`.
+- Feature modes: `raw` (63), `norm` (63), `norm_rot` (63), `eng` (50)
+  and `combined` (113).
 
 ## Layout
 ```
-src/asl/       shared package (config, preprocessing, landmarks, ...)
+src/asl/       shared package (config, preprocessing, landmarks, normalization, features ...)
 scripts/       runnable entry points (download, extract, train, evaluate)
 data/          raw/ webcam/ landmarks/   (git-ignored, see .gitignore)
 notebooks/     exploration
