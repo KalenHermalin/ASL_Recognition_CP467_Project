@@ -1,0 +1,41 @@
+CSV: data/landmarks/landmarks_webcam_none.csv
+Total images: 48
+Detected hands: 48
+Missed detections: 0
+Mirrored hands: 48
+Normalized landmark shape: (48, 21, 3)
+
+ENGINEERED FEATURE TESTS
+--------------------------------------------------
+[PASS] Euclidean distance
+[PASS] Joint angle calculations
+[PASS] Degenerate angle handling
+[PASS] Joint angle features: (48, 15)
+[PASS] Fingertip distances: (48, 10)
+[PASS] Palm distances: (48, 5)
+[PASS] Wrist distances: (48, 5)
+[PASS] Thumb distances: (48, 12)
+[PASS] Palm direction: (48, 3)
+[PASS] Engineered feature ordering: (48, 50)
+[PASS] Engineered feature translation invariance
+[PASS] Engineered feature scale invariance
+[PASS] Rotation invariance of angles and distances
+[PASS] Preservation of palm orientation
+[PASS] Combined feature integration: (48, 113)
+[PASS] Explicit webcam mirroring override
+[PASS] Original landmarks preserved
+--------------------------------------------------
+All feature tests passed.
+
+ENGINEERED FEATURE SUMMARY
+----------------------------------------------------------------------
+Feature group              Count         Min         Max        Mean
+Joint angles                  15      0.0654      3.1314      2.4770
+Fingertip distances           10      0.0305      6.2223      0.6610
+Palm distances                 5      0.0637      5.0546      0.7951
+Wrist distances                5      0.5041      5.6657      1.4291
+Thumb distances               12      0.0816      6.7197      0.6951
+Palm direction                 3     -0.9998      0.9351     -0.2720
+----------------------------------------------------------------------
+Total engineered features: 50
+Total samples: 48

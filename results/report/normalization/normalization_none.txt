@@ -1,0 +1,27 @@
+CSV: data/landmarks/landmarks_none.csv
+Total images: 72000
+Detected hands: 55368
+Missed detections: 16632
+Landmark shape: (55368, 21, 3)
+
+NORMALIZATION TESTS
+----------------------------------------
+[PASS] Handedness mirroring
+[PASS] Translation normalization
+[PASS] Scale normalization
+[PASS] Rotation normalization
+[PASS] Translation invariance
+[PASS] Scale invariance
+[PASS] Rotation invariance
+[PASS] Calibrated dataset mirroring
+[PASS] Original landmarks preserved
+[PASS] raw: (55368, 63)
+[PASS] norm: (55368, 63)
+[PASS] norm_rot: (55368, 63)
+[PASS] eng: (55368, 50)
+[PASS] combined: (55368, 113)
+[PASS] Invalid coordinate detection
+[PASS] Zero palm length detection
+----------------------------------------
+All tests passed.
+

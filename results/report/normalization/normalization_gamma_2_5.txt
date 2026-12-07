@@ -1,0 +1,27 @@
+CSV: data/landmarks/landmarks_gamma_2_5.csv
+Total images: 72000
+Detected hands: 60950
+Missed detections: 11050
+Landmark shape: (60950, 21, 3)
+
+NORMALIZATION TESTS
+----------------------------------------
+[PASS] Handedness mirroring
+[PASS] Translation normalization
+[PASS] Scale normalization
+[PASS] Rotation normalization
+[PASS] Translation invariance
+[PASS] Scale invariance
+[PASS] Rotation invariance
+[PASS] Calibrated dataset mirroring
+[PASS] Original landmarks preserved
+[PASS] raw: (60950, 63)
+[PASS] norm: (60950, 63)
+[PASS] norm_rot: (60950, 63)
+[PASS] eng: (60950, 50)
+[PASS] combined: (60950, 113)
+[PASS] Invalid coordinate detection
+[PASS] Zero palm length detection
+----------------------------------------
+All tests passed.
+

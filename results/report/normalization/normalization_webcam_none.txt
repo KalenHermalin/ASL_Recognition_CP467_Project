@@ -1,0 +1,27 @@
+CSV: data/landmarks/landmarks_webcam_none.csv
+Total images: 48
+Detected hands: 48
+Missed detections: 0
+Landmark shape: (48, 21, 3)
+
+NORMALIZATION TESTS
+----------------------------------------
+[PASS] Handedness mirroring
+[PASS] Translation normalization
+[PASS] Scale normalization
+[PASS] Rotation normalization
+[PASS] Translation invariance
+[PASS] Scale invariance
+[PASS] Rotation invariance
+[PASS] Calibrated dataset mirroring
+[PASS] Original landmarks preserved
+[PASS] raw: (48, 63)
+[PASS] norm: (48, 63)
+[PASS] norm_rot: (48, 63)
+[PASS] eng: (48, 50)
+[PASS] combined: (48, 113)
+[PASS] Invalid coordinate detection
+[PASS] Zero palm length detection
+----------------------------------------
+All tests passed.
+
