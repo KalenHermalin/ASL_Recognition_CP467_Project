@@ -71,7 +71,8 @@ python scripts/train_eval.py --variant gamma_2_5 --features combined --classifie
        --test-lighting normal dark_mild dark_moderate dark_severe
 python scripts/run_ablations.py          # one stage at a time -> results/tables/ablation_<stage>.csv
 python scripts/train_eval.py --variant none --features norm --classifier svm --webcam [--flip-x]
-python scripts/plot_results.py           # figures from the ablation tables -> results/figures/
+python scripts/plot_results.py           # figures from the ablation tables -> results/figures/ (git-ignored)
+python scripts/plot_results.py --out results/report/classifier   # the copies kept in git for the report
 python scripts/export_model.py --variant none --features norm --classifier svm   # -> models/asl_classifier.joblib
 python -m pytest tests                   # (set PYTHONPATH=src if the package isn't pip-installed)
 ```
@@ -79,6 +80,8 @@ Add `--sample` to any of them (except `plot_results.py`) to run on the small CSV
 - `--webcam` also tests the trained model on `data/landmarks/landmarks_webcam_<variant>.csv` (every
   frame, no split); `--flip-x` mirrors x on those landmarks first. Rows appear in the summary with
   `test_lighting` = `webcam` / `webcam_flipx`.
+- `--letters A E M N S T` trains and tests on a subset of letters (to match the baseline's default six).
+- `eval_summary.csv` keeps one row per configuration; re-running a configuration replaces its row.
 - `--tune` grid-searches hyperparameters with GroupKFold on the train split (grouped by letter + block).
 - Live demo: `export_model.py` (or `train_eval.py --save-model`) saves the fitted pipeline with its
   variant / feature mode / flip setting. Use it with
@@ -102,9 +105,11 @@ Full tables, per-letter results and caveats: `results/report/classifier_results.
   98.1% accuracy on detected frames, 81.3% end-to-end.
 - Classical baseline on the same split and test images, all 24 letters
   (`python scripts/train_classical_baseline.py --letters A B C D E F G H I K L M N O P Q R S T U V W X Y`;
-  the default is only A E M N S T): 45.4% end-to-end.
+  the default is only A E M N S T): 45.4% end-to-end. On the six default letters: baseline 55.5%,
+  landmark pipeline 71.3%.
 - Dark test images: 56.5% end-to-end at `dark_mild`, 3.0% at `dark_moderate`, 0% at `dark_severe`;
-  the loss is missed detections. `gaussian_5` holds up better in the dark (67.4% / 23.6%).
+  the loss is missed detections. `gaussian_5` holds up better in the dark (67.8% / 23.5% with the
+  same features and classifier) but is 4 points lower in normal light (77.1%).
 - Webcam (48 frames, one signer): 46.5% on detected frames with `--flip-x`, 20.9% without.
 - M and N are detected in only 58% / 47% of images, so their per-letter scores describe the detected subset.
 

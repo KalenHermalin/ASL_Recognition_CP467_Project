@@ -28,20 +28,29 @@ def _stage_timing(variant: str, lighting: str) -> dict:
 def run_experiment(variant: str = "none", features: str = "norm", classifier: str = "svm",
                    train_lighting: str = "normal", test_lightings=None, sample: bool = False,
                    split_path=None, tune: bool = False, save: bool = True,
-                   webcam: bool = False, flip_x: bool = False, model_out=None) -> list[dict]:
+                   webcam: bool = False, flip_x: bool = False, model_out=None,
+                   letters=None) -> list[dict]:
     """Train on the train split of `train_lighting`, test on the test split of each lighting in
     `test_lightings` (default: same as training). Returns one summary dict per test lighting.
 
     webcam=True adds one more row: the same model tested on every frame of
     landmarks_webcam_<variant>.csv (test_lighting = "webcam", or "webcam_flipx" with flip_x=True,
     which mirrors x on the raw webcam landmarks before normalization).
-    model_out: path to save the fitted model to (see asl.predict)."""
+    model_out: path to save the fitted model to (see asl.predict).
+    letters: train and test on these letters only (default: all 24). Used to match the classical
+    baseline's six-letter default; those rows carry a `letters` column and file tags end in
+    __letters-<LETTERS>."""
     test_lightings = list(test_lightings or [train_lighting])
+    letters = list(dict.fromkeys(letters)) if letters else list(LETTERS)
+    subset = letters != list(LETTERS)
+
+    def keep(df):
+        return df[df["label"].isin(letters)] if subset else df
 
     df_tr = load_landmarks(variant, train_lighting, sample)
     split = get_split(df_tr, sample, split_path)
     df_tr = attach_split(df_tr, split)
-    train, _ = train_test(df_tr)
+    train, _ = train_test(keep(df_tr))
 
     t0 = time.perf_counter()
     X_train = build_features(train, features)
@@ -64,12 +73,12 @@ def run_experiment(variant: str = "none", features: str = "norm", classifier: st
             print(f"[skip] no landmark CSV for {run_tag(variant, light)}")
             continue
         df_te = attach_split(load_landmarks(variant, light, sample), split)
-        tests.append((light, train_test(df_te)[1], None))
+        tests.append((light, train_test(keep(df_te))[1], None))
     if webcam:
         path = landmark_csv_path(f"webcam_{variant}", "normal")
         if path.exists():
             tests.append(("webcam_flipx" if flip_x else "webcam",
-                          load_landmarks(f"webcam_{variant}", "normal"), flip_x))
+                          keep(load_landmarks(f"webcam_{variant}", "normal")), flip_x))
         else:
             print(f"[skip] no webcam landmark CSV: {path}")
 
@@ -85,7 +94,7 @@ def run_experiment(variant: str = "none", features: str = "norm", classifier: st
         pred = model.predict(X_test) if len(X_test) else np.array([], dtype=object)
         pred_ms = (time.perf_counter() - t0) / max(len(test_det), 1) * 1000
 
-        ev = evaluate(test_det["label"].to_numpy(), pred, LETTERS, n_test_total=len(test))
+        ev = evaluate(test_det["label"].to_numpy(), pred, letters, n_test_total=len(test))
         row = {
             "variant": variant, "features": features, "classifier": classifier,
             "train_lighting": train_lighting, "test_lighting": light,
@@ -93,6 +102,8 @@ def run_experiment(variant: str = "none", features: str = "norm", classifier: st
             "fit_s": round(fit_s, 3), "feature_ms": round(feat_ms, 4),
             "predict_ms": round(pred_ms, 4), "best_params": str(best) if best else "",
         }
+        if subset:
+            row["letters"] = " ".join(letters)
         timing_tag = (f"webcam_{variant}", "normal") if light.startswith("webcam") else (variant, light)
         stage = _stage_timing(*timing_tag)
         if stage:
@@ -103,18 +114,26 @@ def run_experiment(variant: str = "none", features: str = "norm", classifier: st
         if save:
             name = f"{light}_{variant}" if light.startswith("webcam") else run_tag(variant, light)
             tag = f"{name}__train-{train_lighting}__{features}__{classifier}"
+            if subset:
+                tag += "__letters-" + "".join(letters)
             if sample:
                 tag += "__sample"
             for d in (TABLES, FIGURES):
                 d.mkdir(parents=True, exist_ok=True)
             ev["per_class"].round(4).to_csv(TABLES / f"perclass_{tag}.csv")
-            top_confused(ev["cm"], LETTERS).to_csv(TABLES / f"confused_{tag}.csv", index=False)
-            plot_confusion(ev["cm"], LETTERS, FIGURES / f"confusion_{tag}.png", title=tag)
+            top_confused(ev["cm"], letters).to_csv(TABLES / f"confused_{tag}.csv", index=False)
+            plot_confusion(ev["cm"], letters, FIGURES / f"confusion_{tag}.png", title=tag)
     return results
 
 
+# One row per configuration in eval_summary.csv: re-running a configuration replaces its row.
+SUMMARY_KEY = ["variant", "features", "classifier", "train_lighting", "test_lighting",
+               "best_params", "letters"]
+
+
 def append_summary(rows: list[dict], path=None) -> None:
-    """Append result rows to results/tables/eval_summary.csv."""
+    """Add result rows to results/tables/eval_summary.csv. A row whose configuration
+    (SUMMARY_KEY) is already in the file replaces the old one, so re-runs do not duplicate."""
     if not rows:
         return
     path = path or TABLES / "eval_summary.csv"
@@ -122,4 +141,6 @@ def append_summary(rows: list[dict], path=None) -> None:
     new = pd.DataFrame(rows)
     if path.exists():
         new = pd.concat([pd.read_csv(path), new], ignore_index=True)
-    new.to_csv(path, index=False)
+    key = [c for c in SUMMARY_KEY if c in new.columns]
+    dup = new[key].fillna("").astype(str).duplicated(keep="last")
+    new[~dup.to_numpy()].to_csv(path, index=False)
