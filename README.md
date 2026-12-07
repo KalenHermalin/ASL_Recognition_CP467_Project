@@ -113,6 +113,21 @@ Full tables, per-letter results and caveats: `results/report/classifier_results.
 - Webcam (48 frames, one signer): 46.5% on detected frames with `--flip-x`, 20.9% without.
 - M and N are detected in only 58% / 47% of images, so their per-letter scores describe the detected subset.
 
+
+## Classical baseline (Bibek)
+```bash
+python scripts/train_classical_baseline.py
+python scripts/train_classical_baseline.py --letters A E M N S T
+```
+- Uses the shared leak-safe train/test split and the same `A E M N S T` evaluation classes.
+- Segments the hand with YCrCb skin-color thresholding, morphological opening/closing, and
+  keeps the largest contour when it is large enough to plausibly be a hand.
+- Extracts a fixed-size HOG descriptor, Hu moments, and contour geometry features
+  (area ratio, aspect ratio, extent, and hull filling ratio).
+- Trains a standardized, balanced linear SVM and counts segmentation failures as misses.
+- Writes `results/tables/classical_baseline_{summary,per_class,confused}.csv` and
+  `results/figures/classical_baseline_confusion.png`.
+
 ## Layout
 ```
 src/asl/       shared package (config, preprocessing, landmarks, normalization, features ...)
