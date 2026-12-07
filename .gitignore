@@ -16,6 +16,7 @@ data/landmarks/*
 
 # Model and Imgs
 models/*.task
+models/*.joblib
 results/figures/*.png
 
 # Credentials

@@ -1,0 +1,11 @@
+true,pred,count
+M,N,36
+N,M,30
+T,A,17
+A,M,7
+S,E,2
+M,A,2
+A,E,1
+E,S,1
+A,N,1
+S,M,1

@@ -28,7 +28,7 @@ def load_landmarks(variant: str, lighting: str = "normal", sample: bool = False,
     path = landmark_csv_path(variant, lighting, sample, directory)
     if not path.exists():
         raise FileNotFoundError(path)
-    df = pd.read_csv(path)
+    df = pd.read_csv(path, low_memory=False)
     df["detected"] = df["detected"].astype(int)
     return df
 
