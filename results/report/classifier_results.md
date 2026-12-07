@@ -3,7 +3,9 @@
 Run on 2026-12-06 from Kalen's landmark CSVs with the shared split `results/splits/split.csv`
 (51,946 train / 17,395 test / 2,659 gap images). Classifiers train on normal-light detected frames
 only. Source tables: `results/tables/ablation_*.csv`, `eval_summary.csv`, `perclass_*.csv`,
-`confused_*.csv`, `classical_baseline_*.csv`. Figures: `python scripts/plot_results.py`.
+`confused_*.csv`, `classical_baseline_*.csv`. Figures (ablation charts, preprocessing heatmap,
+per-letter F1, confusion matrices) are in `results/report/classifier/`; regenerate them with
+`python scripts/plot_results.py --out results/report/classifier --perclass results/tables/perclass_<tag>.csv`.
 
 Three numbers are reported for every test set:
 - **detection**: share of test images where MediaPipe found a hand
@@ -24,6 +26,7 @@ Three numbers are reported for every test set:
 Two caveats on this choice:
 - In dim light `gaussian_5` is better than gamma 2.5 (67.4% vs 56.2% end-to-end at `dark_mild`,
   23.6% vs 2.9% at `dark_moderate`). Gamma 2.5 is only strong in the dimmed-without-noise control (74.9%).
+  Those are `norm` numbers; with `combined` features the gap is the same (section 4).
 - On the webcam frames gamma 2.5 lost 5 of Lucas's 24 normal-light frames (19/24 detected, 24/24 dim),
   while no preprocessing detected all 48. For the demo, try `models/asl_classifier_none.joblib` as
   well if hands drop out in a bright room.
@@ -88,6 +91,25 @@ normalization does not help. Feature and classifier choices move accuracy by abo
 | Webcam, no flip | 48 | 43 (89.6%) | 20.9% | 18.8% |
 | Webcam, flip x | 48 | 43 (89.6%) | 46.5% | 41.7% |
 
+### Same features and classifier on `gaussian_5` (gaussian_5 / combined / SVM)
+
+| Test set | Images | Detected | Accuracy | End-to-end | gamma_2_5 end-to-end |
+|---|---|---|---|---|---|
+| Kaggle normal | 17,395 | 13,772 (79.2%) | 97.4% | 77.1% | 81.3% |
+| dark_mild | 17,395 | 12,407 (71.3%) | 95.1% | 67.8% | 56.5% |
+| dark_moderate | 17,395 | 4,911 (28.2%) | 83.3% | 23.5% | 3.0% |
+| dark_severe | 17,395 | 124 (0.7%) | 76.6% | 0.5% | 0.0% |
+| dark_moderate_nonoise | 17,395 | 5,592 (32.1%) | 86.2% | 27.7% | 75.1% |
+
+`combined` features do not change the picture from section 2: they add 0.1-0.4 points to
+`gaussian_5` and the variants keep the same order. Gamma 2.5 wins in normal light (+4.2 points)
+and when the image is dim but clean; `gaussian_5` wins as soon as the dark image is noisy
+(+11.3 points at `dark_mild`, +20.5 at `dark_moderate`). There is no webcam CSV for `gaussian_5`,
+so it has no webcam row.
+
+Not run: training on dark images. The dark landmark CSVs hold the test images only
+(`extract_landmarks.py --only-split test`), so there are no dark training frames to fit on.
+
 ## 5. Per-letter results and the M/N caveat (Kaggle normal, final pipeline)
 
 Lowest F1: N 0.86, M 0.89, U 0.94, R 0.96. All other letters are 0.975 or higher.
@@ -108,9 +130,15 @@ only, so it was run both ways:
 | Letters | Baseline end-to-end | Landmark pipeline end-to-end |
 |---|---|---|
 | All 24 (`--letters A B ... Y`) | 45.4% | 81.3% |
-| A E M N S T (script default) | 55.5% | not run on six letters only |
+| A E M N S T (script default) | 55.5% | 71.3% |
 
-Use the 24-letter row for the comparison. The skin mask never failed (detection 100% on all 17,395
+The six-letter landmark number is the final pipeline trained and tested on those six letters only
+(`train_eval.py --variant gamma_2_5 --features combined --classifier svm --letters A E M N S T`):
+4,350 test images, 3,199 detected (73.5%), 96.9% accuracy on detected frames. The gap to the
+baseline is smaller here (16 points vs 36) because this group contains M and N, the two letters
+MediaPipe misses most; on detected frames the landmark classifier is still at 96.9%.
+
+Use the 24-letter row for the headline comparison. The skin mask never failed (detection 100% on all 17,395
 test images), so the baseline's whole error is classification, while the landmark pipeline's is
 mostly detection.
 
