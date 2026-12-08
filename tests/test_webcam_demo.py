@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 from asl.config import DATA_DIR, LANDMARK_COLS, LETTERS, MODEL_PATH, ROOT
-from asl.demo import StablePrediction, load_demo, predict_letter, train_demo
+from asl.webcam_classifier import StablePrediction, load_demo, predict_letter, train_demo
 from asl.feature_modes import build_features
 from asl.splits import DEFAULT_SPLIT_PATH
 
