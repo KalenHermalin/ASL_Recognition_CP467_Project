@@ -3,6 +3,28 @@
 ASL fingerspelling (24 static letters) using MediaPipe Hands landmarks, compared against a
 classical skin-segmentation baseline. Course: CP467 Image Processing & Recognition.
 
+## Live webcam demo
+
+Requires 64-bit Python 3.10-3.12. Run from the repository root. These commands use Python 3.12.
+
+| Platform | Setup | Start camera |
+| --- | --- | --- |
+| Windows | `py -3.12 demo.py --setup` | `py -3.12 demo.py` |
+| macOS / Linux | `python3.12 demo.py --setup` | `python3.12 demo.py` |
+
+Setup creates `.venv-demo`, installs the demo dependencies, prepares the hand model,
+and trains the classifier. Internet is required for the first setup.
+
+`demo.py` is the launcher. Classifier helpers are in `src/asl/webcam_classifier.py`.
+The camera interface is in `scripts/webcam_demo.py`. Training uses the full gamma
+landmark CSV when available and the bundled sample otherwise. Add `--sample` to
+setup to select the sample explicitly.
+
+Click the preview window for keyboard controls. Press `H` to switch signing hands
+(default LEFT), `S` to toggle landmarks, `M` to mirror the preview, and `Q` or Escape
+to quit. Add `--camera 1` to select another camera or `--check` to check the models.
+More details are in [docs/WEBCAM_DEMO.md](docs/WEBCAM_DEMO.md).
+
 ## Setup
 ```bash
 python3 -m venv .venv

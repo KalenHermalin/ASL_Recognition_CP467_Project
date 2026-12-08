@@ -10,7 +10,7 @@ import mediapipe as mp
 import numpy as np
 
 from asl.config import MODEL_PATH
-from asl.demo import DEMO_MODEL_PATH, StablePrediction, load_demo, predict_letter
+from asl.webcam_classifier import DEMO_MODEL_PATH, StablePrediction, load_demo, predict_letter
 from asl.landmarks import LandmarkResult, draw_landmarks
 from asl.preprocessing import apply_variant
 

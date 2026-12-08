@@ -7,6 +7,7 @@ J and Z are excluded because they require motion.
 
 Requires 64-bit Python 3.10–3.12. The commands below use Python 3.12.
 Run them from the repository root, where `demo.py` is located.
+The launcher uses `src/asl/webcam_classifier.py` for training and prediction helpers.
 
 | Platform | Setup | Start camera |
 | --- | --- | --- |

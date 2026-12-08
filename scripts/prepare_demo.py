@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from asl.config import DATA_DIR, LANDMARK_DIR, PREPROCESS_VARIANTS
-from asl.demo import DEMO_MODEL_PATH, ensure_hand_model, train_demo
+from asl.webcam_classifier import DEMO_MODEL_PATH, ensure_hand_model, train_demo
 from asl.feature_modes import FEATURE_MODES
 from asl.splits import DEFAULT_SPLIT_PATH
 
