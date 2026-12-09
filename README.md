@@ -128,6 +128,56 @@ python scripts/train_classical_baseline.py --letters A E M N S T
 - Writes `results/tables/classical_baseline_{summary,per_class,confused}.csv` and
   `results/figures/classical_baseline_confusion.png`.
 
+## Webcam data collection + live demo (Lucas)
+
+Webcam images were collected for the 24 static letters under normal and dim lighting.
+The live demo connects the shared preprocessing, landmark extraction, feature extraction
+and classifier code to a webcam.
+
+Windows:
+```powershell
+py -3.12 demo.py --setup
+py -3.12 demo.py --check
+py -3.12 demo.py
+```
+
+macOS / Linux:
+```bash
+python3.12 demo.py --setup
+python3.12 demo.py --check
+python3.12 demo.py
+```
+
+- Requires 64-bit Python 3.10–3.12. Run commands from the repository root.
+- `--setup` creates `.venv-demo`, installs dependencies, downloads the MediaPipe
+  hand model and trains the letter classifier. Internet is required for initial setup.
+- Training uses detected training rows from the shared split. The full
+  `landmarks_gamma_2_5.csv` is used when available; otherwise, setup uses the
+  bundled sample. Add `--sample` to setup to select the sample explicitly.
+- `--check` checks model loading without opening the camera.
+- Each camera frame is centre-cropped, resized to 400 × 400 and processed using
+  the saved preprocessing variant. MediaPipe finds 21 hand landmarks, which are
+  passed through the shared normalization and feature extraction code.
+- The default pipeline uses gamma 2.5 preprocessing, 113 combined features and
+  an RBF SVM. The classifier is saved to `models/webcam_demo.joblib`.
+- A letter is displayed when at least four of the last five predictions agree
+  and the current prediction matches. The history clears when no hand is detected.
+- Click the preview window before using the keyboard controls:
+  - `H`: switch between left and right signing hands; default is left.
+  - `S`: show or hide the hand landmarks.
+  - `M`: mirror the preview without changing the classifier input.
+  - `Q` or Escape: close the demo.
+- Add `--camera 1` to select another camera or `--hand right` to start with the
+  right hand selected. Allow camera access and close other applications using it.
+- The demo processes frames locally without recording or uploading the video.
+  J and Z are excluded because they require motion.
+- `demo.py` is the launcher, `scripts/webcam_demo.py` handles the camera and display,
+  and `src/asl/webcam_classifier.py` handles classifier training, loading and prediction.
+- Recorded webcam images use `data/webcam/<person>/<letter>/` and can be processed
+  using the webcam landmark extraction commands above.
+- Further instructions are in [docs/WEBCAM_DEMO.md](docs/WEBCAM_DEMO.md).
+
+
 ## Layout
 ```
 src/asl/       shared package (config, preprocessing, landmarks, normalization, features ...)
